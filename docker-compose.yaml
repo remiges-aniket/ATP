@@ -1,0 +1,52 @@
+version: "3.7"
+
+networks:
+  lhnet:
+    driver: bridge
+
+volumes:
+  redis_data:
+  postgres_data:
+
+services:
+  redis:
+    image: redis/redis-stack-server:7.4.0-v6
+    container_name: ${COMPOSE_PROJECT_NAME}_redis
+    networks:
+      - lhnet
+    ports:
+      - "6378:6379"
+    volumes:
+      - redis_data:/data
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 512M
+        reservations:
+          cpus: '0.25'
+          memory: 256M
+
+  postgres:
+    image: postgres:15
+    container_name: ${COMPOSE_PROJECT_NAME}_postgres
+    networks:
+      - lhnet
+    environment:
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASS}
+      POSTGRES_DB: ${DB_NAME}
+    ports:
+      - "5436:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    restart: always
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 512M
+        reservations:
+          cpus: '0.25'
+          memory: 256M
+
